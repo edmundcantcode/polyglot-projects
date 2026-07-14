@@ -1,13 +1,29 @@
 import datetime
+import json
 
-expenses = []
 running = True
 
+def save_expenses(expenses):
+    with open ("expenses.json", "w" ) as f:
+        json.dump(expenses, f)
+
+def load_expenses():
+    try:
+        with open ("expenses.json", "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        print("no expenses found. ")
+        return []
+    
+expenses = load_expenses()
+    
 def add_expense(expenses):
     item = input("What did you spend on: ")
     cost = float(input("What is the cost: "))
-    expense = {"item" : item, "cost" : cost, "date" : datetime.date.today()}
+    expense = {"item" : item, "cost" : cost, "date" : str(datetime.date.today())}
     expenses.append(expense)
+
+    save_expenses(expenses)
 
 def list_expense(expenses):
     for index, expense in enumerate(expenses, start=1):
@@ -35,7 +51,10 @@ def delete_expense(expenses):
     removed = expenses.pop(number - 1)
     print(f"Deleted: {removed['item']}")
 
+    save_expenses(expenses)
 
+
+               
 while running:
 
     print("Welcome to a simple Expense Tracker.")
